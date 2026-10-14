@@ -1,0 +1,43 @@
+{
+  "name": "neon-rift",
+  "productName": "Neon Rift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neon Rift - a fast arena roguelite",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "app": "vite build && electron .",
+    "dist": "vite build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.aeolian.neonrift",
+    "productName": "Neon Rift",
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "portable"
+    }
+  },
+  "dependencies": {
+    "@fontsource/orbitron": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.4.4"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.25.12": true
+  }
+}
