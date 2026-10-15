@@ -6,6 +6,8 @@ const SFX_FILES = [
   'boss_roar', 'select', 'hover', 'zap', 'missile', 'wave', 'heal', 'shard', 'gameover', 'victory', 'spawn',
 ];
 const MUSIC_FILES = ['menu', 'combat', 'boss'];
+// Recorded samples are mastered loud; the frequent ones sit lower in the mix.
+const SAMPLE_GAIN = { shoot: 0.4, hit: 0.45, kill: 0.6, pickup: 0.45, shard: 0.55, zap: 0.7, hover: 0.7, missile: 0.6, spawn: 0.5 };
 
 export class Audio {
   constructor() {
@@ -59,7 +61,7 @@ export class Audio {
     if (buf) {
       const src = this.ctx.createBufferSource();
       src.buffer = buf; src.playbackRate.value = r;
-      const g = this.ctx.createGain(); g.gain.value = vol;
+      const g = this.ctx.createGain(); g.gain.value = vol * (SAMPLE_GAIN[name] ?? 1);
       src.connect(g).connect(this.sfxGain);
       src.start();
       return;
