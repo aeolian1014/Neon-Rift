@@ -17,13 +17,18 @@
     "productName": "Neon Rift",
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "build/icon.png"
     ],
     "directories": {
       "output": "release"
     },
     "win": {
-      "target": "portable"
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "NeonRift.exe"
     }
   },
   "dependencies": {

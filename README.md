@@ -1,0 +1,31 @@
+# Neon Rift
+
+A fast neon arena roguelite. Survive 15 waves, beat three bosses, stack upgrades into a build.
+
+## Play
+
+Run `release/NeonRift.exe` (no install needed).
+
+| Action | Keyboard / mouse | Gamepad |
+| --- | --- | --- |
+| Move | WASD | Left stick |
+| Aim | Mouse | Right stick |
+| Dash | Space / Shift | A / LB |
+| Nova blast | Right click / E / Q | B / RB |
+| Pick upgrade | Click or 1 2 3, R to reroll | D-pad + A, Y to reroll |
+| Pause | Esc / P | Start |
+
+## Develop
+
+```bash
+npm install
+npm run dev     # play in the browser at http://localhost:5190
+npm run dist    # build release/NeonRift.exe
+```
+
+`?god&bot` in dev mode loads an autopilot for balance testing (`step(frames)` in the console).
+
+## Assets
+
+- Sound effects: generated with ElevenLabs (`assets-src/sfx` are the originals, `public/assets/sfx` the trimmed versions).
+- Music: generated with Suno (`assets-src/music` originals).
