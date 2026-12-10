@@ -24,11 +24,20 @@
       "output": "release"
     },
     "win": {
-      "target": "portable",
-      "icon": "build/icon.png"
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "NeonRift.exe"
+      "artifactName": "NeonRift-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Neon-Rift-Setup-${version}.exe"
     }
   },
   "dependencies": {

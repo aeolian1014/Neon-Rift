@@ -4,9 +4,12 @@ Fun Arcade Game for PC — a fast neon arena roguelite. Survive 15 waves, beat t
 
 > Built for Windows PC (`release/NeonRift.exe`). A future **Android** release may also follow.
 
-## Play
+## Download & Play (Windows)
 
-Run `release/NeonRift.exe` (no install needed).
+Download from the **[Latest Release](https://github.com/aeolian1014/Neon-Rift/releases/latest)**:
+
+- **`Neon-Rift-Setup-1.0.0.exe`** — Standard Windows installer (adds Start Menu / Desktop shortcut).
+- **`NeonRift.exe`** — Portable version (no install needed, run directly).
 
 | Action | Keyboard / mouse | Gamepad |
 | --- | --- | --- |
