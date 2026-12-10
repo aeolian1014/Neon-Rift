@@ -193,7 +193,7 @@ export class Player {
       const k = Math.min(1, dt * 14);
       this.vx += (mv.x * sp - this.vx) * k;
       this.vz += (mv.z * sp - this.vz) * k;
-      if (input.any('Space', 'ShiftLeft', 'PadA', 'PadLB') && this.dashCharges > 0) {
+      if (input.tapped('dash') && this.dashCharges > 0) {
         this.dashCharges--;
         this.dashT = 0.16;
         this.invuln = Math.max(this.invuln, 0.24);
@@ -204,7 +204,7 @@ export class Player {
         g.stats.dashes++;
       }
     }
-    if (input.any('Mouse2', 'KeyQ', 'KeyE', 'PadB', 'PadRB') && this.novaT <= 0) {
+    if (input.tapped('nova') && this.novaT <= 0) {
       this.novaT = s.novaCd;
       g.weapons.nova(false);
     }

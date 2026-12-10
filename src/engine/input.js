@@ -5,8 +5,21 @@ const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const hit = new THREE.Vector3();
 
+// Rebindable actions (keyboard). Arrows, mouse and gamepad stay fixed alongside these.
+export const DEFAULT_BINDS = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', dash: 'Space', nova: 'KeyE', pause: 'KeyP' };
+const FIXED = { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], dash: ['PadA', 'PadLB'], nova: ['Mouse2', 'PadB', 'PadRB'], pause: ['Escape', 'PadStart'] };
+
+const NAMES = { Space: 'SPACE', ShiftLeft: 'L-SHIFT', ShiftRight: 'R-SHIFT', ControlLeft: 'L-CTRL', ControlRight: 'R-CTRL', AltLeft: 'L-ALT', AltRight: 'R-ALT', Enter: 'ENTER', Backspace: 'BKSP', CapsLock: 'CAPS', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+export function keyName(code) {
+  if (!code) return '—';
+  if (NAMES[code]) return NAMES[code];
+  return code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'NUM ').toUpperCase();
+}
+
 export class Input {
   constructor() {
+    this.binds = { ...DEFAULT_BINDS };
+    this.capture = null; // when set, the next key press is handed to it instead of the game
     this.keys = new Set();
     this.pressed = new Set();
     this.mouse = { x: innerWidth / 2, y: innerHeight / 2, left: false, right: false, moved: false };
@@ -16,6 +29,13 @@ export class Input {
     this.padPrev = [];
 
     addEventListener('keydown', (e) => {
+      if (this.capture) {
+        e.preventDefault();
+        if (e.repeat) return;
+        const cb = this.capture; this.capture = null;
+        cb(e.code);
+        return;
+      }
       if (e.repeat) return;
       this.keys.add(e.code);
       this.pressed.add(e.code);
@@ -41,6 +61,9 @@ export class Input {
   down(code) { return this.keys.has(code); }
   hit(code) { return this.pressed.has(code); }
   any(...codes) { return codes.some((c) => this.pressed.has(c)); }
+  codes(action) { return [this.binds[action], ...FIXED[action]]; }
+  held(action) { return this.codes(action).some((c) => this.keys.has(c)); }
+  tapped(action) { return this.any(...this.codes(action)); }
 
   pollPad() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -60,10 +83,10 @@ export class Input {
 
   moveVector() {
     let x = 0, z = 0;
-    if (this.down('KeyW') || this.down('ArrowUp')) z -= 1;
-    if (this.down('KeyS') || this.down('ArrowDown')) z += 1;
-    if (this.down('KeyA') || this.down('ArrowLeft')) x -= 1;
-    if (this.down('KeyD') || this.down('ArrowRight')) x += 1;
+    if (this.held('up')) z -= 1;
+    if (this.held('down')) z += 1;
+    if (this.held('left')) x -= 1;
+    if (this.held('right')) x += 1;
     x += this.pad.lx; z += this.pad.ly;
     const l = Math.hypot(x, z);
     if (l > 1) { x /= l; z /= l; }

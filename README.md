@@ -1,6 +1,8 @@
 # Neon Rift
 
-A fast neon arena roguelite. Survive 15 waves, beat three bosses, stack upgrades into a build.
+Fun Arcade Game for PC — a fast neon arena roguelite. Survive 15 waves, beat three bosses, stack upgrades into a build.
+
+> Built for Windows PC (`release/NeonRift.exe`). A future **Android** release may also follow.
 
 ## Play
 

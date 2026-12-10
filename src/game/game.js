@@ -41,6 +41,7 @@ export class Game {
     this.scene = this.renderer.scene;
     this.camera = this.renderer.camera;
     this.input = new Input();
+    this.input.binds = this.save.keys;
     this.audio = new Audio();
     this.shake = new Shake();
     this.fx = {
@@ -381,9 +382,9 @@ export class Game {
     if (this.ui.screen) this.ui.navigate(input);
 
     if (this.state === 'playing') {
-      if (input.any('Escape', 'KeyP', 'PadStart')) this.pause();
+      if (input.tapped('pause')) this.pause();
     } else if (this.state === 'paused') {
-      if (input.any('Escape', 'KeyP', 'PadStart') && this.ui.screen === 'pause') this.resume();
+      if (input.tapped('pause') && this.ui.screen === 'pause') this.resume();
     }
 
     let simDt = 0;

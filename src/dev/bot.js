@@ -28,10 +28,11 @@ export function installBot(g) {
       mz += (-p.z / (cr || 1)) * Math.max(0, cr - 12) * 0.02 + Math.sin(ta) * 0.02;
       const ml = Math.hypot(mx, mz) || 1;
       const dx = mx / ml, dz = mz / ml;
-      if (dz < -0.38) k.add('KeyW'); if (dz > 0.38) k.add('KeyS');
-      if (dx < -0.38) k.add('KeyA'); if (dx > 0.38) k.add('KeyD');
-      if (close >= 2 && p.novaT <= 0) g.input.pressed.add('KeyE');
-      else if (close >= 1) g.input.pressed.add('Space');
+      const b = g.input.binds;
+      if (dz < -0.38) k.add(b.up); if (dz > 0.38) k.add(b.down);
+      if (dx < -0.38) k.add(b.left); if (dx > 0.38) k.add(b.right);
+      if (close >= 2 && p.novaT <= 0) g.input.pressed.add(b.nova);
+      else if (close >= 1) g.input.pressed.add(b.dash);
       const e = g.enemies.nearest(p.x, p.z, 30);
       if (e) {
         v.set(e.x, 0, e.z).project(g.camera);

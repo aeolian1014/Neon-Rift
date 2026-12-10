@@ -1,4 +1,8 @@
 import { CHARACTERS, META_SHOP, RARITY, UPGRADES, FINAL_WAVE } from '../game/data.js';
+import { DEFAULT_BINDS, keyName } from '../engine/input.js';
+import { writeSave } from '../game/save.js';
+
+const BIND_LABELS = { up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right', dash: 'Dash', nova: 'Nova', pause: 'Pause' };
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -45,7 +49,7 @@ export class UI {
       kills: $('.kills'), shards: $('.shards'), time: $('.time'),
       hpLag: $('.hpfill .lag'), hpFill: $('.hpfill .fill'), hpText: $('.hptext'),
       dashCd: $('.ab.dash .cd'), novaCd: $('.ab.nova .cd'), charges: $('.ab.dash .charges'),
-      dashAb: $('.ab.dash'), novaAb: $('.ab.nova'),
+      dashAb: $('.ab.dash'), novaAb: $('.ab.nova'), dashKey: $('.ab.dash small'),
       combo: $('.combo'), comboN: $('.combo b'), comboBar: $('.combo i'),
       boss: $('.bossbar'), bossName: $('.bname'), bossFill: $('.btrack .fill'), bossLag: $('.btrack .lag'),
       banner: $('.banner'), owned: $('.owned'), toasts: $('.toasts'), flash: $('#flash'),
@@ -91,7 +95,7 @@ export class UI {
             <span>BEST WAVE <b>${s.best.wave}</b></span><span>MOST KILLS <b>${s.best.kills}</b></span><span>RIFTS SEALED <b>${s.best.wins}</b></span>
           </div>
           <div class="controls">
-            <span><kbd>WASD</kbd> move</span><span><kbd>MOUSE</kbd> aim</span><span><kbd>SPACE</kbd> dash</span><span><kbd>RMB</kbd>/<kbd>E</kbd> nova</span><span><kbd>ESC</kbd> pause</span><span>🎮 gamepad ready</span>
+            <span><kbd>${['up', 'left', 'down', 'right'].map((k) => keyName(s.keys[k])).join('')}</kbd> move</span><span><kbd>MOUSE</kbd> aim</span><span><kbd>${keyName(s.keys.dash)}</kbd> dash</span><span><kbd>RMB</kbd>/<kbd>${keyName(s.keys.nova)}</kbd> nova</span><span><kbd>ESC</kbd> pause</span><span>🎮 gamepad ready</span>
           </div>
         </div>`; break;
 
@@ -145,9 +149,18 @@ export class UI {
           <h2>SETTINGS</h2>
           ${slider('master', 'Master volume')}${slider('music', 'Music')}${slider('sfx', 'Effects')}${slider('shake', 'Screen shake')}
           ${toggle('autofire', 'Auto-fire')}${toggle('damageNumbers', 'Damage numbers')}${toggle('fullscreen', 'Fullscreen')}
+          <button class="set toggle" data-act="controls"><span>Controls</span><b class="on">›</b></button>
           <div class="row"><button class="btn ghost" data-act="${this.settingsBack || 'title'}">BACK</button></div>
         </div>`; break;
       }
+
+      case 'controls': html = `
+        <div class="panel narrow">
+          <h2>CONTROLS</h2>
+          <div class="sub center">Click an action, then press the new key. ESC cancels.</div>
+          ${Object.keys(BIND_LABELS).map((k) => `<button class="set toggle bind" data-act="bind" data-arg="${k}"><span>${BIND_LABELS[k]}</span><b class="on">${keyName(s.keys[k])}</b></button>`).join('')}
+          <div class="row"><button class="btn ghost" data-act="settings-back">BACK</button><button class="btn" data-act="reset-keys">RESET</button></div>
+        </div>`; break;
 
       case 'levelup': html = this.levelUpHTML(); break;
 
@@ -244,6 +257,10 @@ export class UI {
       case 'settings': this.settingsBack = 'title'; this.show('settings'); break;
       case 'settings-pause': this.settingsBack = 'pause'; this.show('settings'); break;
       case 'pause': this.show('pause'); break;
+      case 'controls': this.show('controls'); break;
+      case 'settings-back': this.cancelBind(); this.show('settings'); break;
+      case 'bind': this.startBind(arg); break;
+      case 'reset-keys': this.cancelBind(); Object.assign(g.save.keys, DEFAULT_BINDS); writeSave(g.save); this.show('controls'); break;
       case 'title': g.toMenu(); break;
       case 'quit': if (window.desktop) window.desktop.quit(); else window.close(); break;
       case 'start': g.startRun(arg); break;
@@ -260,9 +277,30 @@ export class UI {
     }
   }
 
+  // waits for the next key press and assigns it to `action`; a key already used elsewhere swaps over
+  startBind(action) {
+    const g = this.game, keys = g.save.keys;
+    this.cancelBind();
+    const el = this.screenEl.querySelector(`[data-act="bind"][data-arg="${action}"] b`);
+    if (el) { el.textContent = 'PRESS A KEY…'; el.parentElement.classList.add('waiting'); }
+    g.input.capture = (code) => {
+      if (code !== 'Escape') {
+        const other = Object.keys(keys).find((k) => k !== action && keys[k] === code);
+        if (other) keys[other] = keys[action];
+        keys[action] = code;
+        writeSave(g.save);
+      }
+      g.input.pressed.clear();
+      if (this.screen === 'controls') this.show('controls');
+    };
+  }
+
+  cancelBind() { this.game.input.capture = null; }
+
   // keyboard / gamepad menu navigation
   navigate(input) {
     if (!this.screen) return;
+    if (input.capture) return;
     const items = [...this.screenEl.querySelectorAll('[data-act]:not(.disabled), input[type=range]')];
     if (!items.length) return;
     const prev = input.any('ArrowUp', 'ArrowLeft', 'PadUp', 'PadLeft') && !(this.screen === 'levelup' && false);
@@ -280,7 +318,8 @@ export class UI {
       if (input.any('KeyR', 'PadY')) this.act('reroll');
     }
     if (input.any('Escape', 'PadB')) {
-      if (this.screen === 'settings') this.act(this.settingsBack || 'title');
+      if (this.screen === 'controls') this.act('settings-back');
+      else if (this.screen === 'settings') this.act(this.settingsBack || 'title');
       else if (['select', 'shop'].includes(this.screen)) this.act('title');
     }
   }
@@ -348,6 +387,8 @@ export class UI {
     e.dashCd.style.strokeDashoffset = C * (1 - dashK);
     e.dashAb.classList.toggle('ready', p.dashCharges > 0);
     e.charges.textContent = s.dashCharges > 1 ? p.dashCharges : '';
+    const dashKey = keyName(g.save.keys.dash);
+    if (e.dashKey.textContent !== dashKey) e.dashKey.textContent = dashKey;
     const novaK = 1 - p.novaT / s.novaCd;
     e.novaCd.style.strokeDashoffset = C * (1 - novaK);
     e.novaAb.classList.toggle('ready', p.novaT <= 0);
